@@ -1,0 +1,55 @@
+*agent-status.txt*  The state of every Claude Code session, in Neovim
+
+==============================================================================
+CONTENTS                                                  *agent-status*
+
+  Commands ............................ |agent-status-commands|
+  Configuration ....................... |agent-status-config|
+  Lua API ............................. |agent-status-api|
+
+The plugin reads the files that its Claude Code hooks write to
+`~/.cache/agent-status/` and shows each session's state: busy, waiting or
+done. Install the hooks with the Claude Code plugin in this repository; see
+the README.
+
+==============================================================================
+COMMANDS                                         *agent-status-commands*
+
+:AgentStatus                                                *:AgentStatus*
+    List every session, waiting ones first, and open the one you pick.
+
+:AgentStatusNext                                        *:AgentStatusNext*
+    Go to the session that has waited longest. Run it again for the next.
+
+==============================================================================
+CONFIGURATION                                      *agent-status-config*
+
+    require("agent-status").setup({
+      dir = "~/.cache/agent-status",
+      icons = { busy = "*", waiting = "!", done = "ok" },
+      tabline = false,
+      clear_done_on_focus = true,
+      notify = true,
+      remind_after = 120,
+      stale_minutes = 30,
+      poll_ms = 2000,
+      label = "branch",
+    })
+
+Highlight groups: `AgentStatusBusy`, `AgentStatusWaiting`, `AgentStatusDone`.
+
+==============================================================================
+LUA API                                               *agent-status-api*
+
+require("agent-status").tabline()       A complete tabline string.
+require("agent-status").statusline({opts})
+                                        A summary such as "! 1  * 2". Set
+                                        `highlight = false` for plain text.
+require("agent-status").counts()        { waiting, busy, done }
+require("agent-status").list()          The sessions, waiting ones first.
+require("agent-status").next()          Same as |:AgentStatusNext|.
+require("agent-status").pick()          Same as |:AgentStatus|.
+
+Autocommand `User AgentStatusChanged` fires after each change.
+
+ vim:tw=78:ts=8:ft=help:norl:

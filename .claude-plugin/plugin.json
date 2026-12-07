@@ -1,0 +1,7 @@
+{
+  "name": "agent-status",
+  "description": "Reports each Claude Code session's state (busy, waiting, done) to agent-status.nvim.",
+  "author": { "name": "Zach Short" },
+  "repository": "https://github.com/zach-short/agent-status.nvim",
+  "license": "MIT"
+}

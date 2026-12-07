@@ -1,0 +1,11 @@
+{
+  "name": "agent-status",
+  "owner": { "name": "Zach Short" },
+  "plugins": [
+    {
+      "name": "agent-status",
+      "source": "./",
+      "description": "Hooks that report each Claude Code session's state to agent-status.nvim."
+    }
+  ]
+}
