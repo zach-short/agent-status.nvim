@@ -10,7 +10,6 @@
 state="$1"
 dir="${AGENT_STATUS_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-status}"
 
-# Claude Code sends one line of JSON. Join lines anyway, so a pretty-printed payload works too.
 input=$(tr -d '\n')
 
 field() {
@@ -18,7 +17,6 @@ field() {
 }
 
 session=$(field session_id)
-# The id names a file, so accept nothing but a plain id.
 case "$session" in
 '' | *[!A-Za-z0-9_-]*) exit 0 ;;
 esac
@@ -36,9 +34,6 @@ esac
 
 mkdir -p "$dir" || exit 0
 
-# The process chain links the session to a Neovim terminal buffer (its job pid is one of
-# them), and the first ancestor that is not a shell is Claude Code itself, which the plugin
-# polls to drop sessions that died without a SessionEnd.
 pids_file="$dir/$session.pids"
 if [ -s "$pids_file" ]; then
   read -r pids agent <"$pids_file"

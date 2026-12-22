@@ -1,4 +1,3 @@
--- The tabline, the statusline part and the highlight groups.
 local config = require("agent-status.config")
 local sessions = require("agent-status.sessions")
 
@@ -20,7 +19,6 @@ end
 
 local priority = { waiting = 3, busy = 2, done = 1 }
 
--- The most urgent state among the sessions shown in a tab, and the label of the first one.
 local function tab_state(tabpage)
   local best, label
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tabpage)) do
@@ -49,7 +47,6 @@ local function escape(text)
   return (text:gsub("%%", "%%%%"))
 end
 
---- A complete tabline: tab number, state, and the session label or the buffer name.
 function M.tabline()
   local parts = {}
   local current = vim.api.nvim_get_current_tabpage()
@@ -79,7 +76,6 @@ function M.counts()
   return c
 end
 
---- A short summary for a statusline, such as "! 1  * 2". Empty when no session needs a look.
 ---@param opts? { highlight?: boolean }
 function M.statusline(opts)
   local highlight = not opts or opts.highlight ~= false

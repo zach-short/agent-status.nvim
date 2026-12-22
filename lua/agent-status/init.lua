@@ -1,4 +1,3 @@
--- agent-status.nvim: the state of every Claude Code session, in Neovim.
 local config = require("agent-status.config")
 local sessions = require("agent-status.sessions")
 local ui = require("agent-status.ui")
@@ -7,7 +6,7 @@ local M = {}
 
 local started = false
 local watcher, poller, debounce
-local notified = {} -- session id -> { since, reminded }
+local notified = {}
 
 local function visible(buf)
   return buf ~= nil and vim.api.nvim_win_get_buf(0) == buf
@@ -39,7 +38,6 @@ local function notify_changes(changed)
   end
 end
 
---- Reads the session files again and redraws. Runs on every change in the folder and on the poll.
 function M.refresh()
   local changed = sessions.scan()
   if config.options.clear_done_on_focus then
@@ -106,7 +104,6 @@ local function start()
   })
 end
 
---- Starts watching. Call it from your config; the commands also start it on first use.
 ---@param opts? table see `:help agent-status-config`
 function M.setup(opts)
   config.set(opts)
@@ -117,7 +114,6 @@ function M.setup(opts)
   end
 end
 
---- Shows a session's terminal: its window if one is open, or a new tab.
 ---@param s AgentSession
 function M.jump(s)
   if not s.buf or not vim.api.nvim_buf_is_valid(s.buf) then
@@ -142,7 +138,6 @@ local function age(seconds)
   return math.floor(seconds / 3600) .. "h"
 end
 
---- Lists every session, waiting ones first, and jumps to the one picked.
 function M.pick()
   start()
   sessions.scan()
@@ -166,7 +161,6 @@ function M.pick()
   end)
 end
 
---- Jumps to the session that has waited longest, then to the next one on each call.
 function M.next()
   start()
   sessions.scan()
@@ -192,7 +186,6 @@ M.tabline = ui.tabline
 M.statusline = ui.statusline
 M.counts = ui.counts
 
---- The current sessions, for your own statusline or picker.
 ---@return AgentSession[]
 function M.list()
   return sessions.list

@@ -1,9 +1,7 @@
 #!/bin/sh
-# Optional: keeps a 2 to 3 word topic for a session, written next to its state file. It is
-# off unless AGENT_STATUS_TOPICS=1, because it makes one Haiku call for each prompt. Needs jq.
 
 [ "$AGENT_STATUS_TOPICS" = "1" ] || exit 0
-[ -n "$AGENT_STATUS_IN_TOPIC" ] && exit 0 # the nested `claude -p` below
+[ -n "$AGENT_STATUS_IN_TOPIC" ] && exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
 dir="${AGENT_STATUS_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/agent-status}"

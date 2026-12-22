@@ -1,5 +1,3 @@
--- Reads the state files the hooks write, keeps the list of live sessions, and links each one
--- to the Neovim terminal buffer it runs in.
 local config = require("agent-status.config")
 
 local M = {}
@@ -18,16 +16,15 @@ local M = {}
 ---@type AgentSession[]
 M.list = {}
 
-local seen_done = {} -- session id -> event time of the "done" the user has looked at
-local entered = {} -- session id -> { state, since }
-local labels = {} -- cwd -> { text, at }
+local seen_done = {}
+local entered = {}
+local labels = {}
 
 local function alive(pid)
   if not pid or pid <= 0 then
     return nil
   end
   local ok, err = vim.uv.kill(pid, 0)
-  -- EPERM means the process exists but belongs to someone else.
   return ok == 0 or (err ~= nil and err:find("EPERM") ~= nil)
 end
 
@@ -41,7 +38,6 @@ local function read(path)
   return text
 end
 
--- Repository and branch of a folder, read with git in the background and kept for a minute.
 local function branch_label(cwd)
   local hit = labels[cwd]
   local now = vim.uv.now()
@@ -83,7 +79,6 @@ local function terminal_buffers()
   return by_pid
 end
 
---- Reads the folder again. Returns the sessions whose state changed since the last scan.
 ---@return AgentSession[]
 function M.scan()
   local opts = config.options
@@ -106,7 +101,6 @@ function M.scan()
         local agent_alive = alive(data.agent)
         local stale = now - (tonumber(data.time) or 0) > opts.stale_minutes * 60
         if agent_alive == false then
-          -- Claude exited without a SessionEnd: the file is ours to remove.
           os.remove(path)
           os.remove(vim.fs.joinpath(dir, id .. ".pids"))
           os.remove(vim.fs.joinpath(dir, id .. ".topic"))
@@ -150,7 +144,6 @@ function M.scan()
     end
   end
 
-  -- Waiting first, longest wait first; then busy, done, and sessions already seen.
   local rank = { waiting = 1, busy = 2, done = 3, seen = 4 }
   table.sort(list, function(a, b)
     if rank[a.state] ~= rank[b.state] then
@@ -162,7 +155,6 @@ function M.scan()
   return changed
 end
 
---- Marks a finished session as seen, so it stops showing as "done".
 function M.mark_seen(buf)
   for _, s in ipairs(M.list) do
     if s.buf == buf and s.state == "done" then

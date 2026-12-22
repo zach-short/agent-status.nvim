@@ -49,7 +49,6 @@ local function find(id)
   end
 end
 
--- A terminal buffer running a long sleep, standing in for a Claude Code terminal.
 local function terminal(cmd)
   vim.cmd("tabnew")
   cmd = cmd or { "sleep", "60" }
