@@ -79,6 +79,16 @@ local function terminal_buffers()
   return by_pid
 end
 
+local state_rank = { waiting = 1, busy = 2, done = 3, seen = 4 }
+
+local function compare_sessions(a, b)
+  local rank_a, rank_b = state_rank[a.state], state_rank[b.state]
+  if rank_a ~= rank_b then
+    return rank_a < rank_b
+  end
+  return a.since < b.since
+end
+
 ---@return AgentSession[]
 function M.scan()
   local opts = config.options
@@ -144,13 +154,7 @@ function M.scan()
     end
   end
 
-  local rank = { waiting = 1, busy = 2, done = 3, seen = 4 }
-  table.sort(list, function(a, b)
-    if rank[a.state] ~= rank[b.state] then
-      return rank[a.state] < rank[b.state]
-    end
-    return a.since < b.since
-  end)
+  table.sort(list, compare_sessions)
   M.list = list
   return changed
 end

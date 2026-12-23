@@ -25,7 +25,7 @@ local function tab_state(tabpage)
     local s = sessions.for_buf(vim.api.nvim_win_get_buf(win))
     if s then
       label = label or s.label
-      if priority[s.state] and (not best or priority[s.state] > priority[best]) then
+      if (priority[s.state] or 0) > (priority[best] or 0) then
         best = s.state
       end
     end

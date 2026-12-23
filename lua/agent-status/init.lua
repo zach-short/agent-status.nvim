@@ -12,6 +12,10 @@ local function visible(buf)
   return buf ~= nil and vim.api.nvim_win_get_buf(0) == buf
 end
 
+local function notify(msg, level)
+  vim.notify(msg, level, { title = "agent-status" })
+end
+
 local function notify_changes(changed)
   local opts = config.options
   if not opts.notify then
@@ -20,7 +24,7 @@ local function notify_changes(changed)
   for _, s in ipairs(changed) do
     if s.state == "waiting" and not visible(s.buf) then
       notified[s.session] = { since = s.since, reminded = false }
-      vim.notify(s.label .. " is waiting for you", vim.log.levels.WARN, { title = "agent-status" })
+      notify(s.label .. " is waiting for you", vim.log.levels.WARN)
     end
   end
   if opts.remind_after <= 0 then
@@ -32,7 +36,7 @@ local function notify_changes(changed)
     if s.state == "waiting" and n and n.since == s.since and not n.reminded and now - s.since >= opts.remind_after then
       n.reminded = true
       if not visible(s.buf) then
-        vim.notify(s.label .. " is still waiting", vim.log.levels.WARN, { title = "agent-status" })
+        notify(s.label .. " is still waiting", vim.log.levels.WARN)
       end
     end
   end
@@ -117,7 +121,7 @@ end
 ---@param s AgentSession
 function M.jump(s)
   if not s.buf or not vim.api.nvim_buf_is_valid(s.buf) then
-    vim.notify(s.label .. " is not running in this Neovim (" .. s.cwd .. ")", vim.log.levels.INFO, { title = "agent-status" })
+    notify(s.label .. " is not running in this Neovim (" .. s.cwd .. ")", vim.log.levels.INFO)
     return
   end
   local wins = vim.fn.win_findbuf(s.buf)
@@ -142,7 +146,7 @@ function M.pick()
   start()
   sessions.scan()
   if #sessions.list == 0 then
-    vim.notify("No Claude Code sessions", vim.log.levels.INFO, { title = "agent-status" })
+    notify("No Claude Code sessions", vim.log.levels.INFO)
     return
   end
   local icons = config.options.icons
@@ -169,7 +173,7 @@ function M.next()
     return s.state == "waiting" and s.buf ~= nil
   end, sessions.list)
   if #waiting == 0 then
-    vim.notify("No session is waiting", vim.log.levels.INFO, { title = "agent-status" })
+    notify("No session is waiting", vim.log.levels.INFO)
     return
   end
   local pick = waiting[1]
