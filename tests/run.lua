@@ -200,7 +200,11 @@ end)
 
 test("checkhealth runs", function()
   vim.cmd("checkhealth agent-status")
-  local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local report = vim.api.nvim_get_current_buf()
+  assert(vim.wait(5000, function()
+    return vim.bo[report].filetype == "checkhealth"
+  end, 10), "timed out waiting for the health report")
+  local text = table.concat(vim.api.nvim_buf_get_lines(report, 0, -1, false), "\n")
   assert(text:find("Session folder"), text)
 end)
 
